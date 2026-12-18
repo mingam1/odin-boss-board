@@ -1,966 +1,650 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ODIN BOSS BOARD</title>
-
-<style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: #090d14;
-    color: white;
-    font-family: Arial, "Malgun Gothic", sans-serif;
-}
-
-header {
-    height: 100px;
-    background: #111925;
-    border-bottom: 1px solid #34465e;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 35px;
-}
-
-.logo {
-    font-size: 30px;
-    font-weight: bold;
-    color: #e7b85d;
-    letter-spacing: 3px;
-}
-
-.server {
-    color: #e7b85d;
-    font-size: 20px;
-    font-weight: bold;
-}
-
-.clock {
-    font-size: 25px;
-    color: #fff;
-}
-
-main {
-    padding: 25px;
-    max-width: 1800px;
-    margin: auto;
-}
-
-.hero {
-    background: linear-gradient(110deg,#18283c,#263d56);
-    border: 1px solid #526982;
-    border-radius: 12px;
-    padding: 30px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 25px;
-}
-
-.hero small {
-    color: #e7b85d;
-    font-size: 16px;
-    letter-spacing: 3px;
-}
-
-.hero h2 {
-    font-size: 38px;
-    margin: 15px 0;
-}
-
-.hero .count {
-    font-size: 55px;
-    font-weight: bold;
-    color: #ffd477;
-}
-
-.hero .remaining {
-    font-size: 16px;
-    color: #b9c8d8;
-}
-
-.toolbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin: 25px 0;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.toolbar h2 {
-    color: #e7b85d;
-}
-
-button {
-    background: #26394e;
-    border: 1px solid #526982;
-    color: white;
-    padding: 11px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    margin: 3px;
-}
-
-button:hover {
-    background: #3d5978;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 18px;
-}
-
-.card {
-    background: linear-gradient(145deg,#182432,#101720);
-    border: 1px solid #34465e;
-    border-radius: 10px;
-    padding: 22px;
-    min-height: 280px;
-    position: relative;
-}
-
-.card.ready {
-    border: 2px solid #e7b85d;
-    box-shadow: 0 0 20px #e7b85d33;
-}
-
-.card-top {
-    display: flex;
-    justify-content: space-between;
-    color: #94a8bd;
-    font-size: 13px;
-}
-
-.boss-name {
-    font-size: 27px;
-    font-weight: bold;
-    margin-top: 24px;
-}
-
-.boss-type {
-    color: #e7b85d;
-    font-size: 12px;
-    margin-top: 5px;
-}
-
-.status {
-    margin-top: 22px;
-    color: #a9c4df;
-}
-
-.status.ready {
-    color: #ffd477;
-    font-weight: bold;
-}
-
-.timer {
-    font-size: 34px;
-    font-weight: bold;
-    color: #37d9ff;
-    margin: 12px 0;
-    white-space: nowrap;
-}
-
-.timer.ready {
-    color: #ffd477;
-}
-
-.target {
-    font-size: 12px;
-    color: #8398ad;
-}
-
-.progress {
-    height: 5px;
-    background: #303c4b;
-    margin-top: 17px;
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.progress-bar {
-    height: 100%;
-    background: #37c9e8;
-    width: 0%;
-}
-
-.actions {
-    display: flex;
-    margin-top: 18px;
-    gap: 5px;
-}
-
-.actions button {
-    flex: 1;
-    padding: 10px 5px;
-}
-
-.kill {
-    background: #75472d;
-    border-color: #b9824e;
-}
-
-.edit {
-    background: #26394e;
-}
-
-footer {
-    text-align: center;
-    padding: 30px;
-    color: #71849a;
-    font-size: 12px;
-}
-
-@media(max-width:900px) {
-    .grid {
-        grid-template-columns: repeat(2,1fr);
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ODIN BOSS BOARD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
     }
-
-    .hero .count {
-        font-size: 35px;
+    .next-boss-highlight {
+      animation: pulse-border 2s infinite;
     }
-}
-
-@media(max-width:550px) {
-    .grid {
-        grid-template-columns: 1fr;
-    }
-
-    header {
-        padding: 15px;
-        height: auto;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .hero {
-        display: block;
-    }
-}
-</style>
+  </style>
 </head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5">
+    <!-- 상단 헤더 -->
+    <header class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-4 border-b border-slate-800">
+      <div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-amber-400">⚔️ ODIN BOSS BOARD</h1>
+        <p class="text-xs text-slate-400 mt-1">
+          현재 시각 <span id="current-clock" class="font-mono text-slate-200">--:--:--</span>
+          · 총 <span id="total-count" class="text-amber-300 font-semibold">0</span>마리
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="sound-btn" onclick="toggleSound()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg transition">
+          🔔 알림 켜기 (5분/1분/정각)
+        </button>
+        <button id="pip-btn" onclick="togglePiP()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium rounded-lg transition">
+          🗗 PiP 미니 창
+        </button>
+        <button id="fullscreen-btn" onclick="toggleFullscreen()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg transition">
+          ⛶ 전체 화면
+        </button>
+        <button onclick="copySchedule()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-medium rounded-lg transition">
+          📋 시간표 복사
+        </button>
+        <button onclick="resetAll()" class="px-3 py-2 bg-slate-800 hover:bg-rose-900/70 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg transition">
+          초기화
+        </button>
+      </div>
+    </header>
 
-<body>
-
-<header>
-    <div>
-        <div class="logo">ODIN BOSS BOARD</div>
-        <div style="color:#94a8bd;font-size:12px">
-            VALHALLA RISING
+    <!-- 다음 출현 보스 자동 강조 배너 -->
+    <section id="next-boss-banner" class="hidden mb-4 p-4 rounded-xl bg-gradient-to-r from-amber-950/80 to-slate-900 border border-amber-500/80 next-boss-highlight">
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <span class="inline-block px-2 py-0.5 text-[11px] font-bold bg-amber-500 text-slate-950 rounded-full mb-1">NEXT BOSS</span>
+          <div id="next-boss-name" class="text-xl font-bold text-amber-300">-</div>
+          <div id="next-boss-time" class="text-sm text-slate-200 font-mono mt-0.5">-</div>
         </div>
+        <div id="next-boss-countdown" class="text-3xl font-mono font-extrabold text-amber-400">--:--:--</div>
+      </div>
+    </section>
+
+    <!-- 검색 및 지역 필터 -->
+    <div class="flex flex-col lg:flex-row gap-3 mb-4">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="보스 이름, 태그(절대자/최하층/지하) 또는 지역 검색..."
+        class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm focus:outline-none focus:border-amber-400"
+      />
+      <div id="region-filters" class="flex flex-wrap gap-1.5"></div>
     </div>
 
-    <div class="server">
-        뇨르드 3서버
-    </div>
+    <!-- 보스 그리드 -->
+    <main id="boss-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></main>
+  </div>
 
-    <div class="clock" id="clock">
-        00:00:00
-    </div>
-</header>
-
-<main>
-
-<section class="hero">
-    <div>
-        <small>NEXT BOSS</small>
-        <h2 id="nextName">보스 확인 중</h2>
-        <div class="remaining" id="nextStatus">
-            다음 출현 예정 보스
+  <!-- 출현 시간 수동 수정 / 재출현 주기 설정 모달 -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
+    <div class="bg-slate-900 border border-slate-700 rounded-xl p-5 w-full max-w-sm shadow-2xl">
+      <h2 id="modal-title" class="text-lg font-bold text-amber-400">보스 설정</h2>
+      <div class="space-y-4 mt-4 mb-5">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">재출현 주기 (분 단위)</label>
+          <input id="modal-respawn" type="number" min="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-amber-400" />
         </div>
-    </div>
-
-    <div style="text-align:right">
-        <div style="color:#a9bed3">NEXT SPAWN</div>
-        <div class="count" id="nextTimer">00:00:00</div>
-        <div class="remaining" id="nextDate"></div>
-    </div>
-</section>
-
-<div class="toolbar">
-
-    <h2>⚔ WORLD BOSS SCHEDULE</h2>
-
-    <div>
-        <button id="soundBtn">🔊 소리 ON</button>
-        <button id="notifyBtn">🔔 알림 허용</button>
-        <button id="fullscreenBtn">전체 화면</button>
-        <button id="resetBtn">초기화</button>
-    </div>
-
-</div>
-
-<section class="grid" id="bossGrid"></section>
-
-<footer>
-    ODIN BOSS BOARD · NJORD SERVER 3
-    <br><br>
-    Boss Respawn Management System
-</footer>
-
-</main>
-
-<script>
-
-const STORAGE_KEY = "odinBossBoard_v1";
-
-const DEFAULT_BOSSES = [
-
-    {
-        id:"bali",
-        name:"발리",
-        hours:48,
-        initial:7*3600+31*60
-    },
-
-    {
-        id:"shamuk",
-        name:"샤무크",
-        hours:48,
-        initial:7*3600+29*60
-    },
-
-    {
-        id:"groa",
-        name:"화신 그로아",
-        hours:48,
-        initial:56*60+4
-    },
-
-    {
-        id:"note",
-        name:"노트",
-        hours:48,
-        initial:7*3600+30*60
-    },
-
-    {
-        id:"skald",
-        name:"스칼드메르",
-        hours:48,
-        initial:43*3600
-    },
-
-    {
-        id:"mimir",
-        name:"미미르",
-        hours:72,
-        initial:12*3600+34*60
-    }
-
-];
-
-function createInitial() {
-
-    const now = Date.now();
-
-    return DEFAULT_BOSSES.map(b => ({
-        ...b,
-        endAt: now + b.initial*1000,
-        notified: {}
-    }));
-
-}
-
-function loadData() {
-
-    try {
-
-        const saved = JSON.parse(
-            localStorage.getItem(STORAGE_KEY)
-        );
-
-        if (
-            Array.isArray(saved) &&
-            saved.length === DEFAULT_BOSSES.length &&
-            saved.every(b =>
-                DEFAULT_BOSSES.some(d => d.id === b.id)
-            )
-        ) {
-            return saved;
-        }
-
-    } catch(e) {}
-
-    const initial = createInitial();
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(initial)
-    );
-
-    return initial;
-
-}
-
-let bosses = loadData();
-
-let soundEnabled =
-    localStorage.getItem("odinSound") !== "false";
-
-let audioContext = null;
-
-function saveData() {
-
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(bosses)
-    );
-
-}
-
-function formatTime(ms) {
-
-    let seconds = Math.max(
-        0,
-        Math.floor(ms/1000)
-    );
-
-    const days = Math.floor(seconds/86400);
-
-    seconds %= 86400;
-
-    const hours = Math.floor(seconds/3600);
-
-    seconds %= 3600;
-
-    const minutes = Math.floor(seconds/60);
-
-    seconds %= 60;
-
-    const time =
-        String(hours).padStart(2,"0")+":"+
-        String(minutes).padStart(2,"0")+":"+
-        String(seconds).padStart(2,"0");
-
-    return days > 0
-        ? days+"일 "+time
-        : time;
-
-}
-
-function formatDate(timestamp) {
-
-    return new Date(timestamp).toLocaleString(
-        "ko-KR",
-        {
-            month:"2-digit",
-            day:"2-digit",
-            hour:"2-digit",
-            minute:"2-digit",
-            second:"2-digit"
-        }
-    );
-
-}
-
-function playSound() {
-
-    if (!soundEnabled) return;
-
-    try {
-
-        const Audio =
-            window.AudioContext ||
-            window.webkitAudioContext;
-
-        if (!Audio) return;
-
-        if (!audioContext) {
-            audioContext = new Audio();
-        }
-
-        audioContext.resume();
-
-        const oscillator =
-            audioContext.createOscillator();
-
-        const gain =
-            audioContext.createGain();
-
-        oscillator.connect(gain);
-        gain.connect(audioContext.destination);
-
-        oscillator.frequency.value = 880;
-
-        gain.gain.value = 0.15;
-
-        oscillator.start();
-
-        oscillator.stop(
-            audioContext.currentTime+0.3
-        );
-
-    } catch(e) {}
-
-}
-
-function alarm(title,message) {
-
-    playSound();
-
-    if (
-        "Notification" in window &&
-        Notification.permission === "granted"
-    ) {
-
-        new Notification(title,{
-            body:message
-        });
-
-    }
-
-}
-
-function checkAlerts(boss,remaining) {
-
-    if (remaining <= 300000 &&
-        remaining > 60000 &&
-        !boss.notified.five) {
-
-        boss.notified.five = true;
-
-        alarm(
-            boss.name+" 보스 알림",
-            "5분 후 보스가 출현합니다."
-        );
-
-        saveData();
-
-    }
-
-    if (remaining <= 60000 &&
-        remaining > 0 &&
-        !boss.notified.one) {
-
-        boss.notified.one = true;
-
-        alarm(
-            boss.name+" 보스 알림",
-            "1분 후 보스가 출현합니다."
-        );
-
-        saveData();
-
-    }
-
-    if (remaining <= 0 &&
-        !boss.notified.zero) {
-
-        boss.notified.zero = true;
-
-        alarm(
-            boss.name+" 보스 출현!",
-            "보스가 출현했습니다!"
-        );
-
-        saveData();
-
-    }
-
-}
-
-function renderCards() {
-
-    const grid =
-        document.getElementById("bossGrid");
-
-    grid.innerHTML = bosses.map(b => `
-
-        <div class="card" id="card-${b.id}">
-
-            <div class="card-top">
-                <span>WORLD BOSS</span>
-                <span>${b.hours}시간 주기</span>
-            </div>
-
-            <div class="boss-name">
-                ${b.name}
-            </div>
-
-            <div class="boss-type">
-                NJORD SERVER 3
-            </div>
-
-            <div class="status" id="status-${b.id}">
-                재출현 대기
-            </div>
-
-            <div class="timer" id="timer-${b.id}">
-                00:00:00
-            </div>
-
-            <div class="target" id="target-${b.id}">
-                출현 예정 시간
-            </div>
-
-            <div class="progress">
-                <div
-                    class="progress-bar"
-                    id="progress-${b.id}">
-                </div>
-            </div>
-
-            <div class="actions">
-
-                <button
-                    class="kill"
-                    data-action="kill"
-                    data-id="${b.id}">
-                    처치 완료
-                </button>
-
-                <button
-                    class="edit"
-                    data-action="edit"
-                    data-id="${b.id}">
-                    시간 수정
-                </button>
-
-            </div>
-
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">다음 출현 시간 수동 지정</label>
+          <input id="modal-next-time" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-amber-400" />
         </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeEditModal()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm">취소</button>
+        <button onclick="saveEditModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm">저장</button>
+      </div>
+    </div>
+  </div>
 
-    `).join("");
+  <!-- 토스트 알림 -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 border border-amber-400 text-amber-300 px-4 py-2 rounded-full text-sm font-medium shadow-xl z-50"></div>
 
-}
+  <script>
+    const DEFAULT_BOSSES = [
+      // 요툰하임 (8)
+      { id: 'jot-1', region: '요툰하임', name: '니드호그', tag: '', respawnMinutes: 720 },
+      { id: 'jot-2', region: '요툰하임', name: '바우티', tag: '', respawnMinutes: 720 },
+      { id: 'jot-3', region: '요툰하임', name: '셀로비아', tag: '', respawnMinutes: 720 },
+      { id: 'jot-4', region: '요툰하임', name: '야른', tag: '', respawnMinutes: 720 },
+      { id: 'jot-5', region: '요툰하임', name: '티르', tag: '절대자', respawnMinutes: 4320 },
+      { id: 'jot-6', region: '요툰하임', name: '파르바', tag: '', respawnMinutes: 720 },
+      { id: 'jot-7', region: '요툰하임', name: '페티', tag: '', respawnMinutes: 720 },
+      { id: 'jot-8', region: '요툰하임', name: '흐니르', tag: '', respawnMinutes: 720 },
 
-function tick() {
+      // 니다벨리르 (8)
+      { id: 'nid-1', region: '니다벨리르', name: '라이노르', tag: '', respawnMinutes: 720 },
+      { id: 'nid-2', region: '니다벨리르', name: '라타토스크', tag: '', respawnMinutes: 720 },
+      { id: 'nid-3', region: '니다벨리르', name: '브륀힐드', tag: '', respawnMinutes: 720 },
+      { id: 'nid-4', region: '니다벨리르', name: '비요른', tag: '', respawnMinutes: 720 },
+      { id: 'nid-5', region: '니다벨리르', name: '수드리', tag: '', respawnMinutes: 720 },
+      { id: 'nid-6', region: '니다벨리르', name: '스칼라니르', tag: '', respawnMinutes: 720 },
+      { id: 'nid-7', region: '니다벨리르', name: '토르', tag: '절대자', respawnMinutes: 3600 },
+      { id: 'nid-8', region: '니다벨리르', name: '헤르모드', tag: '', respawnMinutes: 720 },
 
-    const now = Date.now();
+      // 알브하임 (6)
+      { id: 'alf-1', region: '알브하임', name: '굴베이그', tag: '', respawnMinutes: 1440 },
+      { id: 'alf-2', region: '알브하임', name: '두라스토르', tag: '', respawnMinutes: 1440 },
+      { id: 'alf-3', region: '알브하임', name: '드라우그', tag: '', respawnMinutes: 1440 },
+      { id: 'alf-4', region: '알브하임', name: '모네가름', tag: '', respawnMinutes: 1440 },
+      { id: 'alf-5', region: '알브하임', name: '스바르트', tag: '', respawnMinutes: 1440 },
+      { id: 'alf-6', region: '알브하임', name: '오딘', tag: '절대자', respawnMinutes: 4320 },
 
-    document.getElementById("clock").textContent =
-        new Date().toLocaleTimeString("ko-KR");
+      // 무스펠하임 (7)
+      { id: 'mus-1', region: '무스펠하임', name: '메기르', tag: '', respawnMinutes: 2160 },
+      { id: 'mus-2', region: '무스펠하임', name: '수르트', tag: '절대자', respawnMinutes: 2880 },
+      { id: 'mus-3', region: '무스펠하임', name: '신마라', tag: '', respawnMinutes: 2880 },
+      { id: 'mus-4', region: '무스펠하임', name: '엘드룬', tag: '', respawnMinutes: 2880 },
+      { id: 'mus-5', region: '무스펠하임', name: '우로보로스', tag: '', respawnMinutes: 2880 },
+      { id: 'mus-6', region: '무스펠하임', name: '탕그리스니르', tag: '', respawnMinutes: 2880 },
+      { id: 'mus-7', region: '무스펠하임', name: '헤르가름', tag: '', respawnMinutes: 2880 },
 
-    let upcoming = [];
+      // 아스가르드 (6)
+      { id: 'asg-1', region: '아스가르드', name: '노트', tag: '', respawnMinutes: 1440 },
+      { id: 'asg-2', region: '아스가르드', name: '샤무크', tag: '', respawnMinutes: 2880 },
+      { id: 'asg-3', region: '아스가르드', name: '미미르', tag: '절대자', respawnMinutes: 4320 },
+      { id: 'asg-4', region: '아스가르드', name: '스칼드메르', tag: '', respawnMinutes: 1440 },
+      { id: 'asg-5', region: '아스가르드', name: '발리', tag: '', respawnMinutes: 1440 },
+      { id: 'asg-6', region: '아스가르드', name: '화신 그로아', tag: '', respawnMinutes: 1440 },
 
-    bosses.forEach(b => {
+      // 니플하임 (5)
+      { id: 'nif-1', region: '니플하임', name: '대교주 프레이', tag: '', respawnMinutes: 4320 },
+      { id: 'nif-2', region: '니플하임', name: '이미르', tag: '절대자', respawnMinutes: 5760 },
+      { id: 'nif-3', region: '니플하임', name: '헤이드', tag: '', respawnMinutes: 2160 },
+      { id: 'nif-4', region: '니플하임', name: '호드', tag: '', respawnMinutes: 2880 },
+      { id: 'nif-5', region: '니플하임', name: '히로킨', tag: '', respawnMinutes: 3600 },
 
-        const remaining = b.endAt-now;
+      // 바나하임 (5)
+      { id: 'van-1', region: '바나하임', name: '스카디', tag: '', respawnMinutes: 1440 },
+      { id: 'van-2', region: '바나하임', name: '스쿨드', tag: '', respawnMinutes: 1440 },
+      { id: 'van-3', region: '바나하임', name: '안나르엘디르', tag: '', respawnMinutes: 1440 },
+      { id: 'van-4', region: '바나하임', name: '에기르', tag: '절대자', respawnMinutes: 4320 },
+      { id: 'van-5', region: '바나하임', name: '엘디르', tag: '', respawnMinutes: 1440 },
 
-        checkAlerts(b,remaining);
+      // 던전 (6)
+      { id: 'dng-1', region: '던전', name: '광란의 마수 굴베이그', tag: '최하층', respawnMinutes: 1440 },
+      { id: 'dng-2', region: '던전', name: '광란의 사제 강글로티', tag: '최하층', respawnMinutes: 2880 },
+      { id: 'dng-3', region: '던전', name: '광란의 참수자 스네르', tag: '최하층', respawnMinutes: 720 },
+      { id: 'dng-4', region: '던전', name: '기만의 기사 다인흘로크', tag: '지하 10층', respawnMinutes: 1440 },
+      { id: 'dng-5', region: '던전', name: '나태의 드라우그', tag: '지하 7층', respawnMinutes: 1440 },
+      { id: 'dng-6', region: '던전', name: '분노의 모네가름', tag: '지하 4층', respawnMinutes: 720 },
+    ];
 
-        const timer =
-            document.getElementById("timer-"+b.id);
+    const KEY_BOSSES = 'odin_board_v4_bosses';
+    const KEY_STATES = 'odin_board_v4_states';
+    const KEY_SOUND = 'odin_board_v4_sound';
 
-        const status =
-            document.getElementById("status-"+b.id);
+    let bosses = JSON.parse(localStorage.getItem(KEY_BOSSES) || 'null') || DEFAULT_BOSSES;
+    let states = JSON.parse(localStorage.getItem(KEY_STATES) || '{}');
+    let soundEnabled = localStorage.getItem(KEY_SOUND) === 'true';
+    let alertedSet = new Set();
 
-        const card =
-            document.getElementById("card-"+b.id);
+    let currentRegion = '전체';
+    let searchKeyword = '';
+    let editingId = null;
+    let audioCtx = null;
+    let pipWindow = null;
 
-        const target =
-            document.getElementById("target-"+b.id);
-
-        const progress =
-            document.getElementById("progress-"+b.id);
-
-        if (remaining > 0) {
-
-            timer.textContent =
-                formatTime(remaining);
-
-            timer.classList.remove("ready");
-
-            status.textContent =
-                "재출현 대기";
-
-            status.classList.remove("ready");
-
-            card.classList.remove("ready");
-
-            target.textContent =
-                "출현 예정 : "+formatDate(b.endAt);
-
-            progress.style.width =
-                Math.min(
-                    100,
-                    remaining/(b.hours*3600000)*100
-                )+"%";
-
-            upcoming.push(b);
-
-        } else {
-
-            timer.textContent = "출현 가능";
-
-            timer.classList.add("ready");
-
-            status.textContent =
-                "⚔ 보스 출현 가능";
-
-            status.classList.add("ready");
-
-            card.classList.add("ready");
-
-            target.textContent =
-                "보스 처치 후 처치 완료 버튼을 눌러주세요.";
-
-            progress.style.width = "0%";
-
-        }
-
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchKeyword = e.target.value.trim().toLowerCase();
+      render();
     });
 
-    upcoming.sort(
-        (a,b) => a.endAt-b.endAt
-    );
-
-    const next = upcoming[0];
-
-    if (next) {
-
-        document.getElementById("nextName").textContent =
-            next.name;
-
-        document.getElementById("nextTimer").textContent =
-            formatTime(next.endAt-now);
-
-        document.getElementById("nextStatus").textContent =
-            "다음 출현 예정 보스";
-
-        document.getElementById("nextDate").textContent =
-            formatDate(next.endAt);
-
-    } else {
-
-        document.getElementById("nextName").textContent =
-            "모든 보스 출현 가능";
-
-        document.getElementById("nextTimer").textContent =
-            "READY";
-
-        document.getElementById("nextStatus").textContent =
-            "보스 처치 대기";
-
-        document.getElementById("nextDate").textContent =
-            "";
-
+    function saveBosses() {
+      localStorage.setItem(KEY_BOSSES, JSON.stringify(bosses));
     }
 
-}
-
-document.getElementById("bossGrid")
-.addEventListener("click",function(e) {
-
-    const button =
-        e.target.closest("button[data-action]");
-
-    if (!button) return;
-
-    const boss = bosses.find(
-        b => b.id === button.dataset.id
-    );
-
-    if (!boss) return;
-
-    if (button.dataset.action === "kill") {
-
-        if (!confirm(
-            boss.name+
-            " 보스를 처치했습니까?\n"+
-            "처치 시점부터 "+
-            boss.hours+
-            "시간 후 재출현합니다."
-        )) return;
-
-        boss.endAt =
-            Date.now()+
-            boss.hours*3600000;
-
-        boss.notified = {};
-
-        saveData();
-
-        tick();
-
-        alert(
-            boss.name+
-            " 다음 출현 시간이 등록됐습니다."
-        );
-
+    function saveStates() {
+      localStorage.setItem(KEY_STATES, JSON.stringify(states));
     }
 
-    if (button.dataset.action === "edit") {
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
 
-        const input = prompt(
-            boss.name+
-            " 남은 시간을 입력하세요.\n\n"+
-            "예시: 07:31:00\n"+
-            "예시: 1일 19:00:00\n\n"+
-            "형식: 시:분:초"
-        );
+    function playTone(freqs = [880, 1174.66]) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.35);
+        });
+      } catch (e) {
+        console.warn('Audio error:', e);
+      }
+    }
 
-        if (input === null) return;
+    function notifyBoss(boss, nextSpawnTime, tag, label, freqs) {
+      const key = `${boss.id}_${nextSpawnTime}_${tag}`;
+      if (alertedSet.has(key)) return;
+      alertedSet.add(key);
 
-        const seconds =
-            parseRemaining(input);
+      playTone(freqs);
+      showToast(`🔔 [${boss.region}] ${boss.name} — ${label}`);
 
-        if (seconds === null) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('ODIN BOSS BOARD', {
+          body: `[${boss.region}] ${boss.name} — ${label}`,
+        });
+      }
+    }
 
-            alert("시간 형식이 올바르지 않습니다.");
+    function updateSoundBtn() {
+      const btn = document.getElementById('sound-btn');
+      if (soundEnabled) {
+        btn.textContent = '🔊 알림 ON (5분/1분/정각)';
+        btn.className = 'px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold rounded-lg transition';
+      } else {
+        btn.textContent = '🔔 알림 켜기 (5분/1분/정각)';
+        btn.className = 'px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium rounded-lg transition';
+      }
+    }
 
-            return;
-
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(KEY_SOUND, String(soundEnabled));
+      updateSoundBtn();
+      if (soundEnabled) {
+        playTone([659.25, 880]);
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission();
         }
-
-        boss.endAt =
-            Date.now()+seconds*1000;
-
-        boss.notified = {};
-
-        saveData();
-
-        tick();
-
+        showToast('5분 전 / 1분 전 / 정각 알림이 활성화되었습니다.');
+      } else {
+        showToast('알림이 꺼졌습니다.');
+      }
     }
 
-});
-
-function parseRemaining(input) {
-
-    const value = input.trim();
-
-    let match = value.match(
-        /^(\d+)\s*일\s*(\d{1,2}):(\d{2})(?::(\d{2}))?$/
-    );
-
-    if (match) {
-
-        const d = Number(match[1]);
-        const h = Number(match[2]);
-        const m = Number(match[3]);
-        const s = Number(match[4] || 0);
-
-        if (m >= 60 || s >= 60 || h >= 24) {
-            return null;
-        }
-
-        return d*86400+h*3600+m*60+s;
-
-    }
-
-    const parts = value.split(":");
-
-    if (parts.length !== 2 &&
-        parts.length !== 3) {
-        return null;
-    }
-
-    const h = Number(parts[0]);
-    const m = Number(parts[1]);
-    const s = Number(parts[2] || 0);
-
-    if (
-        !Number.isInteger(h) ||
-        !Number.isInteger(m) ||
-        !Number.isInteger(s) ||
-        h < 0 ||
-        m < 0 ||
-        m >= 60 ||
-        s < 0 ||
-        s >= 60
-    ) {
-        return null;
-    }
-
-    return h*3600+m*60+s;
-
-}
-
-document.getElementById("soundBtn")
-.addEventListener("click",function() {
-
-    soundEnabled = !soundEnabled;
-
-    localStorage.setItem(
-        "odinSound",
-        soundEnabled
-    );
-
-    this.textContent =
-        soundEnabled
-        ? "🔊 소리 ON"
-        : "🔇 소리 OFF";
-
-    if (soundEnabled) playSound();
-
-});
-
-document.getElementById("notifyBtn")
-.addEventListener("click",async function() {
-
-    if (!("Notification" in window)) {
-
-        alert("이 브라우저는 알림을 지원하지 않습니다.");
-
+    async function togglePiP() {
+      if (pipWindow && !pipWindow.closed) {
+        pipWindow.close();
+        pipWindow = null;
         return;
+      }
 
+      if (!('documentPictureInPicture' in window)) {
+        alert('이 브라우저는 PiP 모드를 지원하지 않습니다. Chrome 또는 Edge 최신 버전을 사용해 주세요.');
+        return;
+      }
+
+      try {
+        pipWindow = await window.documentPictureInPicture.requestWindow({
+          width: 310,
+          height: 230,
+        });
+
+        const style = pipWindow.document.createElement('style');
+        style.textContent = `
+          body {
+            margin: 0;
+            padding: 10px;
+            background: #020617;
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 13px;
+            user-select: none;
+          }
+          .pip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: #94a3b8;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 4px;
+          }
+          .pip-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 8px;
+            margin-bottom: 6px;
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-left: 3px solid #f59e0b;
+            border-radius: 6px;
+          }
+          .pip-item.overdue { border-left-color: #f43f5e; background: #4c0519; }
+          .pip-item.soon { border-left-color: #fbbf24; background: #451a03; }
+          .pip-name { font-weight: 700; font-size: 13px; color: #f8fafc; }
+          .pip-region { font-size: 10px; color: #94a3b8; }
+          .pip-right { text-align: right; }
+          .pip-cd { font-family: monospace; font-weight: 700; font-size: 13px; color: #fbbf24; }
+          .pip-item.overdue .pip-cd { color: #fb7185; }
+          .pip-kill {
+            margin-top: 2px;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: 700;
+            background: #f59e0b;
+            color: #020617;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+          }
+          .pip-empty { text-align: center; color: #64748b; padding: 24px 0; }
+        `;
+        pipWindow.document.head.appendChild(style);
+        pipWindow.document.body.innerHTML = `<div id="pip-root"></div>`;
+        pipWindow.markKilledFromPiP = (id) => markKilled(id);
+
+        pipWindow.addEventListener('pagehide', () => {
+          pipWindow = null;
+          document.getElementById('pip-btn').textContent = '🗗 PiP 미니 창';
+        });
+
+        document.getElementById('pip-btn').textContent = '✖ PiP 닫기';
+        renderPiP();
+      } catch (err) {
+        console.error('PiP error:', err);
+      }
     }
 
-    const permission =
-        await Notification.requestPermission();
+    function renderPiP() {
+      if (!pipWindow || pipWindow.closed) return;
+      const root = pipWindow.document.getElementById('pip-root');
+      if (!root) return;
 
-    alert(
-        permission === "granted"
-        ? "브라우저 알림이 허용됐습니다."
-        : "브라우저 알림이 허용되지 않았습니다."
-    );
+      const now = Date.now();
+      const top3 = bosses
+        .map((b) => ({ ...b, nextSpawnTime: states[b.id]?.nextSpawnTime || null }))
+        .filter((b) => b.nextSpawnTime)
+        .sort((a, b) => a.nextSpawnTime - b.nextSpawnTime)
+        .slice(0, 3);
 
-});
+      const itemsHtml = top3.length
+        ? top3.map((b) => {
+            const rem = b.nextSpawnTime - now;
+            const isOverdue = rem <= 0;
+            const isSoon = rem > 0 && rem <= 5 * 60 * 1000;
+            const cls = isOverdue ? 'overdue' : isSoon ? 'soon' : '';
+            return `
+              <div class="pip-item ${cls}">
+                <div>
+                  <div class="pip-region">${b.region}</div>
+                  <div class="pip-name">${b.name}</div>
+                </div>
+                <div class="pip-right">
+                  <div class="pip-cd">${isOverdue ? '출현!' : formatCountdown(rem)}</div>
+                  <button class="pip-kill" onclick="window.markKilledFromPiP('${b.id}')">처치 완료</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="pip-empty">등록된 보스 시간이 없습니다.</div>`;
 
-document.getElementById("fullscreenBtn")
-.addEventListener("click",function() {
-
-    if (!document.fullscreenElement) {
-
-        document.documentElement.requestFullscreen();
-
-    } else {
-
-        document.exitFullscreen();
-
+      root.innerHTML = `
+        <div class="pip-header">
+          <span>⚔️ ODIN NEXT BOSS</span>
+          <span>${formatClock(now)}</span>
+        </div>
+        ${itemsHtml}
+      `;
     }
 
-});
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
 
-document.getElementById("resetBtn")
-.addEventListener("click",function() {
+    document.addEventListener('fullscreenchange', () => {
+      document.getElementById('fullscreen-btn').textContent =
+        document.fullscreenElement ? '🡼 전체 화면 종료' : '⛶ 전체 화면';
+    });
 
-    if (!confirm(
-        "모든 보스 시간을 처음 스크린샷 기준으로 초기화할까요?"
-    )) return;
+    function formatClock(ts) {
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
 
-    bosses = createInitial();
+    function formatCountdown(ms) {
+      if (ms <= 0) return '00:00:00';
+      const total = Math.floor(ms / 1000);
+      const h = Math.floor(total / 3600);
+      const m = Math.floor((total % 3600) / 60);
+      const s = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
 
-    saveData();
+    function formatCycleLabel(minutes) {
+      if (minutes % 60 === 0) return `${minutes / 60}시간`;
+      return `${minutes}분`;
+    }
 
-    renderCards();
+    function toLocalDateTimeValue(ts) {
+      const d = new Date(ts || Date.now());
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().slice(0, 16);
+    }
 
-    tick();
+    function markKilled(id) {
+      const boss = bosses.find((b) => b.id === id);
+      if (!boss) return;
+      const nextSpawnTime = Date.now() + boss.respawnMinutes * 60 * 1000;
+      states[id] = { nextSpawnTime };
+      saveStates();
+      render();
+      showToast(`[${boss.name}] 처치 완료 → ${formatClock(nextSpawnTime)} 재출현`);
+    }
 
-});
+    function openEditModal(id) {
+      editingId = id;
+      const boss = bosses.find((b) => b.id === id);
+      if (!boss) return;
+      document.getElementById('modal-title').textContent = `[${boss.region}] ${boss.name} 설정`;
+      document.getElementById('modal-respawn').value = boss.respawnMinutes;
+      const existing = states[id]?.nextSpawnTime;
+      document.getElementById('modal-next-time').value = toLocalDateTimeValue(
+        existing || Date.now() + boss.respawnMinutes * 60 * 1000
+      );
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
 
-document.getElementById("soundBtn").textContent =
-    soundEnabled
-    ? "🔊 소리 ON"
-    : "🔇 소리 OFF";
+    function closeEditModal() {
+      editingId = null;
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
 
-renderCards();
+    function saveEditModal() {
+      if (!editingId) return;
+      const boss = bosses.find((b) => b.id === editingId);
+      const newRespawn = parseInt(document.getElementById('modal-respawn').value, 10);
+      const newTimeStr = document.getElementById('modal-next-time').value;
 
-tick();
+      if (!Number.isNaN(newRespawn) && newRespawn > 0) {
+        boss.respawnMinutes = newRespawn;
+        saveBosses();
+      }
+      if (newTimeStr) {
+        const parsed = new Date(newTimeStr).getTime();
+        if (!Number.isNaN(parsed)) {
+          states[editingId] = { nextSpawnTime: parsed };
+          saveStates();
+        }
+      }
+      closeEditModal();
+      render();
+      showToast(`[${boss.name}] 주기 및 출현 시간이 저장되었습니다.`);
+    }
 
-setInterval(tick,1000);
+    function copySchedule() {
+      const lines = bosses
+        .filter((b) => states[b.id]?.nextSpawnTime)
+        .sort((a, b) => states[a.id].nextSpawnTime - states[b.id].nextSpawnTime)
+        .map((b) => `[${b.region}] ${b.name} - ${formatClock(states[b.id].nextSpawnTime).slice(0, 5)}`);
 
-</script>
+      const text = lines.length ? lines.join('\n') : '등록된 보스 출현 시간이 없습니다.';
+      navigator.clipboard.writeText(text).then(() => showToast('시간표가 복사되었습니다.'));
+    }
 
+    function resetAll() {
+      if (!confirm('모든 보스 출현 시간 기록을 초기화하시겠습니까?')) return;
+      states = {};
+      alertedSet.clear();
+      saveStates();
+      render();
+      showToast('모든 출현 시간이 초기화되었습니다.');
+    }
+
+    function renderRegions() {
+      const regions = ['전체', ...new Set(bosses.map((b) => b.region))];
+      document.getElementById('region-filters').innerHTML = regions.map((r) => {
+        const count = r === '전체' ? bosses.length : bosses.filter((b) => b.region === r).length;
+        const active = r === currentRegion;
+        const cls = active
+          ? 'bg-amber-500 text-slate-950 font-bold'
+          : 'bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800';
+        return `<button onclick="setRegion('${r}')" class="px-2.5 py-1.5 rounded-lg text-xs transition ${cls}">${r} (${count})</button>`;
+      }).join('');
+    }
+
+    function setRegion(r) {
+      currentRegion = r;
+      renderRegions();
+      render();
+    }
+
+    function render() {
+      const now = Date.now();
+      document.getElementById('current-clock').textContent = formatClock(now);
+      document.getElementById('total-count').textContent = bosses.length;
+
+      bosses.forEach((boss) => {
+        const nextSpawnTime = states[boss.id]?.nextSpawnTime;
+        if (!nextSpawnTime) return;
+        const rem = nextSpawnTime - now;
+
+        if (rem <= 5 * 60 * 1000 && rem > 4 * 60 * 1000) {
+          notifyBoss(boss, nextSpawnTime, '5m', '출현 5분 전!', [659.25, 783.99]);
+        } else if (rem <= 60 * 1000 && rem > 0) {
+          notifyBoss(boss, nextSpawnTime, '1m', '출현 1분 전!', [880, 1046.5]);
+        } else if (rem <= 0 && rem > -10 * 1000) {
+          notifyBoss(boss, nextSpawnTime, '0m', '정각! 출현했습니다!', [880, 1046.5, 1318.5]);
+        }
+      });
+
+      const upcoming = bosses
+        .map((b) => ({ ...b, nextSpawnTime: states[b.id]?.nextSpawnTime || null }))
+        .filter((b) => b.nextSpawnTime && b.nextSpawnTime > now)
+        .sort((a, b) => a.nextSpawnTime - b.nextSpawnTime);
+
+      const nextBoss = upcoming[0] || null;
+      const banner = document.getElementById('next-boss-banner');
+      if (nextBoss) {
+        banner.classList.remove('hidden');
+        document.getElementById('next-boss-name').textContent = `[${nextBoss.region}] ${nextBoss.name}`;
+        document.getElementById('next-boss-time').textContent = `출현 예정: ${formatClock(nextBoss.nextSpawnTime)} (주기 ${formatCycleLabel(nextBoss.respawnMinutes)})`;
+        document.getElementById('next-boss-countdown').textContent = formatCountdown(nextBoss.nextSpawnTime - now);
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const list = bosses
+        .filter((b) => currentRegion === '전체' || b.region === currentRegion)
+        .filter((b) =>
+          b.name.toLowerCase().includes(searchKeyword) ||
+          b.region.toLowerCase().includes(searchKeyword) ||
+          (b.tag && b.tag.toLowerCase().includes(searchKeyword))
+        )
+        .map((b) => {
+          const nextSpawnTime = states[b.id]?.nextSpawnTime || null;
+          const remaining = nextSpawnTime ? nextSpawnTime - now : Infinity;
+          return { ...b, nextSpawnTime, remaining };
+        })
+        .sort((a, b) => a.remaining - b.remaining);
+
+      const grid = document.getElementById('boss-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">검색 결과가 없습니다.</div>`;
+        renderPiP();
+        return;
+      }
+
+      grid.innerHTML = list.map((b) => {
+        const isNext = nextBoss && b.id === nextBoss.id;
+        const isOverdue = b.nextSpawnTime && b.remaining <= 0;
+        const isSoon5 = b.nextSpawnTime && b.remaining > 0 && b.remaining <= 5 * 60 * 1000;
+        const isSoon1 = b.nextSpawnTime && b.remaining > 0 && b.remaining <= 60 * 1000;
+
+        let cardCls = 'bg-slate-900 border-slate-800';
+        let cdCls = 'text-slate-200';
+        let statusBadge = '';
+
+        if (isOverdue) {
+          cardCls = 'bg-rose-950/40 border-rose-500';
+          cdCls = 'text-rose-400';
+          statusBadge = `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-500 text-white">출현</span>`;
+        } else if (isSoon1) {
+          cardCls = 'bg-amber-950/70 border-amber-400 next-boss-highlight';
+          cdCls = 'text-amber-300';
+          statusBadge = `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-400 text-slate-950">1분 내</span>`;
+        } else if (isSoon5 || isNext) {
+          cardCls = 'bg-amber-950/40 border-amber-500';
+          cdCls = 'text-amber-300';
+          statusBadge = isNext
+            ? `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500 text-slate-950">다음</span>`
+            : `<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-600 text-white">5분 내</span>`;
+        }
+
+        const tagBadge = b.tag
+          ? `<span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-800 border border-slate-700 text-amber-300">${b.tag}</span>`
+          : '';
+
+        return `
+          <div class="border rounded-xl p-3.5 flex flex-col justify-between gap-3 ${cardCls}">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] text-slate-400">${b.region}</span>
+                  ${tagBadge}
+                  ${statusBadge}
+                </div>
+                <div class="text-base font-bold text-slate-100 mt-0.5">${b.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">주기 ${formatCycleLabel(b.respawnMinutes)}</div>
+              </div>
+              <div class="text-right">
+                <div class="font-mono text-lg font-bold ${cdCls}">
+                  ${b.nextSpawnTime ? (isOverdue ? '출현 완료' : formatCountdown(b.remaining)) : '--:--:--'}
+                </div>
+                <div class="font-mono text-[11px] text-slate-400">
+                  ${b.nextSpawnTime ? `예정 ${formatClock(b.nextSpawnTime)}` : '미등록'}
+                </div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="markKilled('${b.id}')" class="flex-1 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition">
+                처치 완료
+              </button>
+              <button onclick="openEditModal('${b.id}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs rounded-lg transition">
+                수정 / 주기
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPiP();
+    }
+
+    updateSoundBtn();
+    renderRegions();
+    render();
+    setInterval(render, 1000);
+  </script>
 </body>
 </html>
